@@ -6,6 +6,10 @@ from werkzeug.datastructures import ImmutableMultiDict
 
 from weather_service import utility
 
+# (connect, read) seconds for every upstream HTTP call, so a hung upstream
+# cannot pin a worker thread forever.
+UPSTREAM_TIMEOUT = (5, 30)
+
 """
 Metrics:
     weatherService_get_forecast_success_total{source}

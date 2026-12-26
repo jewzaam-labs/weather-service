@@ -1,4 +1,5 @@
 import pytest
+import requests
 
 from weather_service import server
 
@@ -45,3 +46,13 @@ def configure(server_module):
 def client(server_module):
     server_module.app.config["TESTING"] = True
     return server_module.app.test_client()
+
+
+@pytest.fixture(autouse=True)
+def block_real_http(monkeypatch):
+    """A test that forgets to mock the upstream must fail, not hit the network."""
+
+    def refuse(*_args, **_kwargs):
+        raise RuntimeError("test attempted a real HTTP request")
+
+    monkeypatch.setattr(requests.sessions.Session, "request", refuse)
