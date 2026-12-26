@@ -1,7 +1,10 @@
+import logging
 import requests
 import datetime
 
 from weather_service import weather
+
+logger = logging.getLogger(__name__)
 
 
 class OpenWeatherMap(weather.Weather):
@@ -48,12 +51,24 @@ class OpenWeatherMap(weather.Weather):
         }
 
         # get the data; apikey is passed via params, not the displayed URL
-        response = requests.get(base_url, params={**query, "appid": apikey})
+        try:
+            response = requests.get(
+                base_url,
+                params={**query, "appid": apikey},
+                timeout=weather.UPSTREAM_TIMEOUT,
+            )
+        except requests.RequestException as e:
+            # the exception text carries the full URL including appid, so
+            # raise a generic error that cannot leak the key into logs
+            raise RuntimeError(
+                f"openweathermap request failed: {type(e).__name__}"
+            ) from None
 
         if response.status_code != 200:
             output["status"]["success"] = "false"
             output["status"]["http_response_code"] = response.status_code
             output["status"]["http_request_url"] = display_url
+            logger.warning("openweathermap request failed: %s", response.status_code)
             output["status"]["responded"] = str(datetime.datetime.now())
             return output
         else:

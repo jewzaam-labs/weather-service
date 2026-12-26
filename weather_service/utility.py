@@ -15,6 +15,17 @@ gauges = {}
 counters = {}
 filesWatched = []
 
+# HELP text per metric name (Prometheus requires a description for every metric)
+DESCRIPTIONS = {
+    "weatherService_forecast_response": "Forecast responses by HTTP code",
+    "weatherService_get_forecast_success_total": "Forecasts returned",
+    "weatherService_get_forecast_invalid_total": "Forecasts failing validation",
+    "weatherService_get_forecast_error_total": "Forecast requests that raised",
+    "weatherService_get_forecast_implementation_success_total": "Upstream fetches done",
+    "weatherService_get_forecast_implementation_invalid_total": "Upstream invalid",
+    "weatherService_get_forecast_implementation_error_total": "Upstream fetches raised",
+}
+
 
 def sorted_keys(data):
     if data is None or len(data.keys()) == 0:
@@ -160,7 +171,7 @@ def add(name, value, labelDict):
 
 def inc(name, labelDict):
     enrichLabels(labelDict)
-    counter = getCounter(name, "", sorted_keys(labelDict))
+    counter = getCounter(name, DESCRIPTIONS.get(name, ""), sorted_keys(labelDict))
     logger.debug("utility.inc(%s, %s)", name, labelDict)
     if len(labelDict.keys()) > 0:
         counter.labels(*sorted_values(labelDict)).inc()

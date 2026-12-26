@@ -72,7 +72,8 @@ def require_api_key():
         return None
     provided = request.headers.get("X-Api-Key", "")
     for key in VALID_KEYS:
-        if hmac.compare_digest(provided, key):
+        # compare bytes: str compare_digest raises TypeError on non-ASCII input
+        if hmac.compare_digest(provided.encode(), key.encode()):
             return None
     return "unauthorized", 401
 
@@ -91,7 +92,9 @@ def healthz():
 @limiter.limit(_rate_limit)
 def forecast(latitude, longitude):
     source = request.args.get("source")
-    code = 200
+    # 500 until a handled outcome is set, so unhandled exceptions are not
+    # recorded as 200 by the finally block
+    code = 500
     try:
         if source not in sources:
             code = 400
@@ -104,6 +107,7 @@ def forecast(latitude, longitude):
         if upstream_key:
             params["apikey"] = upstream_key
         result = sources[source].get_forecast(latitude, longitude, params)
+        code = 200
         return Response(json.dumps(result), mimetype="text/json"), code
     except ValueError as ve:
         code = 400
@@ -158,6 +162,8 @@ def main():
             sources[source] = openweathermap.OpenWeatherMap()
         elif source == "weathergov":
             sources[source] = weathergov.WeatherGov()
+        else:
+            logger.warning("ignoring unknown source in config: %s", source)
 
     # Start the metrics server on its own (private) port. This is never exposed
     # on the public route; only in-cluster scrapers reach it.

@@ -37,7 +37,7 @@ class WeatherGov(weather.Weather):
         }
 
         # get the grid location
-        response = requests.get(request_url_points)
+        response = requests.get(request_url_points, timeout=weather.UPSTREAM_TIMEOUT)
 
         if response.status_code != 200:
             output["status"]["success"] = "false"
@@ -50,7 +50,7 @@ class WeatherGov(weather.Weather):
         # using raw forecast
         forecast_grid_data = response.json()["properties"]["forecastGridData"]
         output["metadata"]["request_urls"].append(forecast_grid_data)
-        response = requests.get(forecast_grid_data)
+        response = requests.get(forecast_grid_data, timeout=weather.UPSTREAM_TIMEOUT)
 
         if response.status_code != 200:
             output["status"]["success"] = "false"
