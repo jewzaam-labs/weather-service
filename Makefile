@@ -69,9 +69,9 @@ build-image:  ## Build the OCI container image (docker or podman)
 run-image:  ## Run the built container locally (needs WEATHER_API_KEYS)
 	@if [ -z "$(DOCKER)" ]; then echo "run-image: no container runtime on PATH (docker or podman). Set DOCKER=<path> to override." >&2; exit 1; fi
 	@if [ -z "$(WEATHER_API_KEYS)" ]; then echo "run-image: set WEATHER_API_KEYS=<key[,key]> so the auth gate accepts requests." >&2; exit 1; fi
-	"$(DOCKER)" run --rm --name $(PROJECT_NAME) \
+	@"$(DOCKER)" run --rm --name $(PROJECT_NAME) \
 	    -p $(HOST_PORT):9213 \
-	    -e WEATHER_API_KEYS=$(WEATHER_API_KEYS) \
+	    -e WEATHER_API_KEYS \
 	    $(IMAGE_NAME):$(IMAGE_TAG)
 
 push-image: build-image  ## Tag + push the OCI image to $(REGISTRY)
