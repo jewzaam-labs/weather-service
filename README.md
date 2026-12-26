@@ -24,6 +24,9 @@ X-OpenWeatherMap-Key: <caller-owm-key>   # required only for source=openweatherm
 
 The OpenWeatherMap key is sent in the `X-OpenWeatherMap-Key` header, **not** the
 URL, so it never lands in access logs, browser history, or the response body.
+The service still accepts the key as an `?apikey=` query parameter (the header
+wins when both are sent), but then the key is part of the URL and can appear in
+access logs and proxy history. Always use the header.
 
 Example:
 
@@ -66,14 +69,16 @@ WEATHER_API_KEYS=testkey python -m weather_service --config config.yaml
 
 ```bash
 docker build -t weather-service .
-docker run -e WEATHER_API_KEYS=testkey -p 9213:9213 weather-service
+export WEATHER_API_KEYS=testkey
+docker run -e WEATHER_API_KEYS -p 9213:9213 weather-service
 ```
 
 Or via the Makefile (uses docker, falls back to podman):
 
 ```bash
 make build-image                       # build weather-service:<version>
-make run-image WEATHER_API_KEYS=testkey  # run it locally on 127.0.0.1:9213
+export WEATHER_API_KEYS=testkey
+make run-image                         # run it locally on 127.0.0.1:9213
 ```
 
 ### Publish to GHCR
