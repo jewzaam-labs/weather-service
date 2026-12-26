@@ -78,9 +78,13 @@ make run-image WEATHER_API_KEYS=testkey  # run it locally on 127.0.0.1:9213
 
 ### Publish to GHCR
 
-`make push-image` tags and pushes to `ghcr.io/jewzaam/weather-service`
-(`:<version>` from `pyproject.toml` plus `:latest`). It is a manual, local push;
-log in first with a classic PAT that has the `write:packages` scope:
+CI (`.github/workflows/image.yml`) publishes `ghcr.io/jewzaam/weather-service:<commit sha>` and
+`:<pyproject version>` on merge to main; pull requests only build. Deploy by the digest printed in
+the job summary (`Deploy ghcr.io/jewzaam/weather-service@sha256:...`), not by tag.
+
+`make push-image` remains as a manual, local fallback: it pushes
+`ghcr.io/jewzaam/weather-service` (`:<version>` from `pyproject.toml` plus `:latest`). Log in first
+with a classic PAT that has the `write:packages` scope:
 
 ```bash
 echo "$GHCR_PAT" | docker login ghcr.io -u jewzaam --password-stdin
