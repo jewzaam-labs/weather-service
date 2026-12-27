@@ -75,7 +75,7 @@ jobs:
   # Opens or updates the setup-k3s PR that pins this digest (standards/build/gitops-image-bump.md).
   bump:
     needs: publish
-    uses: jewzaam-labs/standards/.github/workflows/gitops-image-bump.yml@2c233804b88d75d6d7b20da3c9f8feaab31e3859
+    uses: jewzaam-labs/standards/.github/workflows/gitops-image-bump.yml@7a09e6ed5491e2d0e5277dea5c203b7582d14ade
     with:
       image: ghcr.io/jewzaam/weather-service
       digest: ${{ needs.publish.outputs.digest }}
