@@ -39,12 +39,19 @@ jobs:
     permissions:
       contents: read
       packages: write
+    outputs:
+      digest: ${{ steps.build.outputs.digest }}
+      version: ${{ steps.version.outputs.version }}
     env:
       IMAGE: ghcr.io/${{ github.repository_owner }}/weather-service
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - name: Version from pyproject.toml
-        run: echo "VERSION=$(sed -n 's/^version *= *"\(.*\)"/\1/p' pyproject.toml)" >> "$GITHUB_ENV"
+        id: version
+        run: |
+          v=$(sed -n 's/^version *= *"\(.*\)"/\1/p' pyproject.toml)
+          echo "VERSION=$v" >> "$GITHUB_ENV"
+          echo "version=$v" >> "$GITHUB_OUTPUT"
       - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
       - name: Log in to GHCR
         uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3
@@ -65,3 +72,16 @@ jobs:
           labels: org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
       - name: Digest
         run: echo "Deploy ${IMAGE}@${{ steps.build.outputs.digest }}" >> "$GITHUB_STEP_SUMMARY"
+  # Opens or updates the setup-k3s PR that pins this digest (standards/build/gitops-image-bump.md).
+  bump:
+    needs: publish
+    uses: jewzaam-labs/standards/.github/workflows/gitops-image-bump.yml@2c233804b88d75d6d7b20da3c9f8feaab31e3859
+    with:
+      image: ghcr.io/jewzaam/weather-service
+      digest: ${{ needs.publish.outputs.digest }}
+      version: ${{ needs.publish.outputs.version }}
+      files: gitops/apps/weather/weather-service.yaml
+      scope: weather
+      client-id: ${{ vars.IMAGE_BUMP_CLIENT_ID }}
+    secrets:
+      private-key: ${{ secrets.IMAGE_BUMP_PRIVATE_KEY }}
