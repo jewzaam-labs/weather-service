@@ -5,7 +5,7 @@ name: image
 on:
   push:
     branches: [main]
-    paths: ['Dockerfile', 'weather_service/**', 'config.yaml', 'pyproject.toml', 'README.md', 'LICENSE', '.github/workflows/image.yml']
+    paths: ['Dockerfile', 'weather_service/**', 'config.yaml', 'pyproject.toml', 'README.md', 'LICENSE']
   merge_group:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
