@@ -8,6 +8,7 @@ on:
     paths: ['Dockerfile', 'weather_service/**', 'config.yaml', 'pyproject.toml', 'README.md', 'LICENSE', '.github/workflows/image.yml']
   merge_group:
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
     branches: [main]
     paths: ['Dockerfile', 'weather_service/**', 'config.yaml', 'pyproject.toml', 'README.md', 'LICENSE', '.github/workflows/image.yml']
 
@@ -21,6 +22,7 @@ permissions:
 jobs:
   # Builds PR-controlled content: read-only token, no push.
   build:
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
